@@ -1,7 +1,8 @@
 # Financial Document QA on FinanceBench
 
-**Code:** https://github.gatech.edu/plin314/financebnech (`qa_system/`)
+**Code:** https://github.com/tsukiyashirokisaki/financebnech (`qa_system/`; mirror: https://github.gatech.edu/plin314/financebnech)
 **Answers with provenance for all 150 questions:** `outputs/answers.md` (Appendix)
+**Design rationale and evidence for each choice:** `DESIGN_RATIONALE.md`
 
 ## 1. System design
 
@@ -40,7 +41,7 @@ Each question is answered from its own filing, the "single store" setting in the
 | **Correct (manually audited)** | **107/150 (71.3%)** |
 | By type: metrics / domain-relevant / novel | 46/50 · 30/50 · 31/50 |
 | Declined ("insufficient context") | 6 |
-| Quotes found verbatim on the cited page | 377/377 |
+| Quotes verified on the cited page | 377/377 (376 exact, 1 near-match) |
 | Answers citing a gold evidence page | 106/150 |
 
 **Comparison with the paper.** In the same single-store setting, the FinanceBench paper reports **50% correct for GPT-4-Turbo**: 75 of 150 questions, with 39% not answered. With the whole filing in its context window, GPT-4-Turbo reached 79%.
