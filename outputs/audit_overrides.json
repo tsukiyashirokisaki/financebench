@@ -1,0 +1,46 @@
+{
+ "financebench_id_00702": {
+  "label": "INCORRECT",
+  "reason": "Misses the Consumer Healthcare JV gain; lists add-back adjustments that do not increase net income."
+ },
+ "financebench_id_00591": {
+  "label": "INCORRECT",
+  "reason": "Computes operating-cash-flow conversion, not free-cash-flow conversion; figures differ from gold."
+ },
+ "financebench_id_00222": {
+  "label": "INCORRECT",
+  "reason": "Quick ratio 1.77 vs gold 1.57 (used current assets less inventory instead of the gold definition)."
+ },
+ "financebench_id_01028": {
+  "label": "INCORRECT",
+  "reason": "Lists countries rather than the regions in the gold answer (US, EMEA, APAC, LACC)."
+ },
+ "financebench_id_00566": {
+  "label": "CORRECT",
+  "reason": "Same conclusion: debt decreased (150.9bn -> 150.6bn)."
+ },
+ "financebench_id_04171": {
+  "label": "CORRECT",
+  "reason": "302.6 rounds to gold 303."
+ },
+ "financebench_id_04980": {
+  "label": "CORRECT",
+  "reason": "4.625bn matches gold 4.60 within rounding."
+ },
+ "financebench_id_05718": {
+  "label": "CORRECT",
+  "reason": "0.389bn rounds to gold 0.40."
+ },
+ "financebench_id_07661": {
+  "label": "CORRECT",
+  "reason": "381.6 rounds to gold 382."
+ },
+ "financebench_id_00517": {
+  "label": "CORRECT",
+  "reason": "Same three categories and shares (38.8/34.7/26.5% vs 39/35/26%)."
+ },
+ "financebench_id_01346": {
+  "label": "CORRECT",
+  "reason": "20.2% -> 22.9% (+2.7pp) matches gold 20% -> 23%."
+ }
+}
