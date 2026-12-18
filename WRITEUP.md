@@ -5,6 +5,8 @@
 
 ## 1. System design
 
+<img src="docs/system_diagram.png" alt="System diagram: parsing, hybrid retrieval with statement locator, generation with Python-evaluated formulas, and quote verification" width="420">
+
 Each question is answered from its own filing, the "single store" setting in the FinanceBench paper. The model is **Gemma 4 e4b** (7.5B parameters, 4-bit), run locally through Ollama. Claude can be used instead with `--backend claude`.
 
 1. **Parsing** (`parse.py`). PyMuPDF extracts words, and words are grouped into visual rows by their vertical position. Each table row stays on one line with its numbers, for example `Purchases of property, plant and equipment (PP&E) (1,577) (1,373) (1,420)`. Default extraction would put every cell on its own line.

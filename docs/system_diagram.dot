@@ -1,0 +1,58 @@
+// FinanceBench QA system. Render: dot -Tsvg docs/system_diagram.dot -o docs/system_diagram.svg
+digraph qa {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.35, newrank=true, pad=0.2, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#5b6b7f", fillcolor="#f3f5f8", margin="0.12,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5b6b7f", arrowsize=0.7];
+
+  q   [label="Question\n+ filing name", shape=note, fillcolor="#ffffff"];
+  pdf [label="Filing PDF", shape=note, fillcolor="#ffffff"];
+
+  subgraph cluster_parse {
+    label="1. Parsing  (parse.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    rows [label="PyMuPDF words\n→ visual rows\n(label + numbers on one line)"];
+  }
+
+  subgraph cluster_retr {
+    label="2. Retrieval  (retrieve.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    win   [label="18-line windows\nper page"];
+    qx    [label="Query rewrite\n(capex → purchases of PP&E)"];
+    bm25  [label="BM25"];
+    dense [label="MiniLM\nembeddings"];
+    rrf   [label="Reciprocal-rank\nfusion"];
+    ce    [label="Cross-encoder\nrerank top 40"];
+    loc   [label="Statement locator\n(title line + signature items)", fillcolor="#e6effa"];
+    pages [label="Top 10 pages"];
+  }
+
+  subgraph cluster_gen {
+    label="3. Generation  (answer.py, llm.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    llm  [label="Gemma 4 e4b via Ollama\n(or Claude)\nthinking + JSON schema", fillcolor="#e6effa"];
+    calc [label="Python evaluates\nformula over cited inputs"];
+  }
+
+  subgraph cluster_prov {
+    label="4. Provenance"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    ver [label="Verify each quote\nagainst page text\n(relocate / flag)"];
+  }
+
+  out   [label="Answer + calculation\n+ page + verified quotes", shape=note, fillcolor="#ffffff"];
+  judge [label="LLM judge vs gold\n+ manual audit\n(judge.py, report.py)", style="rounded,dashed", fillcolor="#ffffff"];
+
+  pdf -> rows -> win;
+  q -> qx;
+  win -> bm25; win -> dense;
+  qx -> bm25; qx -> dense;
+  bm25 -> rrf; dense -> rrf;
+  rrf -> ce -> pages;
+  rows -> loc [style=dashed];
+  loc -> pages [label="boost"];
+  pages -> llm [label="full page text"];
+  llm -> calc [label="inputs, formula,\nquotes"];
+  llm -> qx [xlabel="insufficient context:\nfollow-up query (once)", style=dashed, constraint=false, color="#9aa6b5", fontcolor="#5b6b7f"];
+  {rank=same; q; pdf;}
+  {rank=same; qx; win;}
+  {rank=same; bm25; dense;}
+  {rank=same; ce; loc;}
+  calc -> ver -> out;
+  out -> judge [style=dashed];
+}
