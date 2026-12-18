@@ -1,4 +1,52 @@
-# FinanceBench: A New Benchmark for Financial Question Answering
+# Financial Document QA on FinanceBench
+
+A question-answering system for financial filings (10-Ks, 10-Qs, earnings releases), built on the [FinanceBench](https://github.com/patronus-ai/financebench) benchmark. Each answer comes with a page-level citation and a supporting quote from the filing, and every quote is checked against the page text.
+
+**Results on all 150 open-source questions** (local Gemma 4 e4b, 7.5B parameters, on a laptop):
+
+| | |
+|---|---|
+| Correct (manually audited) | **107/150 (71.3%)** |
+| Metrics / domain-relevant / novel questions | 46/50 · 30/50 · 31/50 |
+| Gold evidence page in the top 10 retrieved pages | 87.3% |
+| Quotes verified on the cited page | 377/377 |
+
+In the same single-store setting, the FinanceBench paper reports 50% correct for GPT-4-Turbo.
+
+<img src="docs/system_diagram.png" alt="System diagram" width="380">
+
+## How it works
+
+1. **Parsing:** PyMuPDF words are regrouped into visual rows, so each table label stays on one line with its numbers.
+2. **Retrieval:** BM25 and MiniLM embeddings are fused with reciprocal-rank fusion and reranked by a cross-encoder. A **statement locator** finds the actual income statement, balance sheet and cash flow statement pages; it raised recall@1 from 33% to 59%.
+3. **Generation:** the model reads the top 10 pages and returns the numbers it needs, each with its page and row, plus a formula. **Python computes the result**, so the model never does arithmetic.
+4. **Provenance:** every quote is checked against the page it cites, moved to the right page if it was cited wrongly, and flagged if it can't be found.
+
+## Documents
+
+- [WRITEUP.md](WRITEUP.md): design, results, and what worked and what didn't
+- [DESIGN_RATIONALE.md](DESIGN_RATIONALE.md): the reason and the evidence for each design choice
+- [outputs/answers.md](outputs/answers.md): all 150 answers with citations, gold answers and grades
+
+## Quick start
+
+```bash
+python -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt
+ollama pull gemma4:e4b                                       # local model; or pass --backend claude
+.venv/bin/python -m qa_system.eval_retrieval --k 15          # retrieval recall, no LLM needed
+.venv/bin/python -m qa_system.run --think --judge            # answer all questions -> outputs/answers.jsonl
+.venv/bin/python -m qa_system.report                         # -> outputs/answers.md
+```
+
+Code is in [`qa_system/`](qa_system/): `parse.py`, `retrieve.py`, `answer.py`, `llm.py`, `judge.py`, `run.py`, `report.py`.
+
+---
+
+## About the dataset: FinanceBench
+
+*The rest of this README is the original from [patronus-ai/financebench](https://github.com/patronus-ai/financebench). The dataset, PDFs and paper results belong to its authors.*
+
+### FinanceBench: A New Benchmark for Financial Question Answering
 
 <p align="center">
     <img src="fig1.png" alt="drawing" style="width: 400px; display: block; margin: 0 auto; text-align:center;"/>
