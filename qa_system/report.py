@@ -13,9 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _cell(s: str, limit: int = 400) -> str:
+def _cell(s: str, limit: int | None = 400) -> str:
     s = " ".join(str(s).split())
-    s = s if len(s) <= limit else s[: limit - 1] + "…"
+    if limit is not None and len(s) > limit:
+        s = s[: limit - 1] + "…"
     return s.replace("|", "\\|")
 
 
@@ -65,15 +66,15 @@ def main():
     lines.append("|---|---|---|---|---|---|---|---|")
     for r in recs:
         prov_s = "<br>".join(
-            f"p{p['page']} (PDF {p['pdf_page']}){'' if p['verified'] else ' ⚠unverified'}: “{_cell(p['quote'], 160)}”"
+            f"p{p['page']} (PDF {p['pdf_page']}){'' if p['verified'] else ' ⚠unverified'}: “{_cell(p['quote'], None)}”"
             for p in r["provenance"]
         ) or "—"
         answer = r.get("error") or r["answer"]
         if r.get("calculation"):
-            answer += f"<br>*Calc:* {_cell(r['calculation'], 300)}"
+            answer += f"<br>*Calc:* {_cell(r['calculation'], None)}"
         lines.append(
             f"| {r['financebench_id'].replace('financebench_id_', '')} | {r['doc_name']} | {_cell(r['question'], 250)} "
-            f"| {_cell(answer, 700)} | {prov_s} | {_cell(r['gold_answer'], 200)} (p{', '.join(map(str, r['gold_pages']))}) "
+            f"| {_cell(answer, None)} | {prov_s} | {_cell(r['gold_answer'], 200)} (p{', '.join(map(str, r['gold_pages']))}) "
             f"| {r.get('grade', {}).get('label', '')} | {r.get('audited') or ''} |"
         )
     Path(args.out).write_text("\n".join(lines) + "\n")
