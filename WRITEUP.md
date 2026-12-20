@@ -45,7 +45,7 @@ Each question is answered from its own filing, the "single store" setting in the
 
 **Comparison with the paper.** In the same single-store setting, the FinanceBench paper reports **50% correct for GPT-4-Turbo**: 75 of 150 questions, with 39% not answered. With the whole filing in its context window, GPT-4-Turbo reached 79%.
 
-**Grading.** Gemma first graded the answers against the gold answers and marked 104 correct. Claude iteractive session then reviewed all 150 grades. It read a shortened view of each, read the 7 doubtful ones in full, and changed 11 (`outputs/audit_overrides.json`):
+**Grading.** Gemma first graded the answers against the gold answers and marked 104 correct. An interactive Claude session then reviewed all 150 grades. It read a shortened view of each, read the 7 doubtful ones in full, and changed 11 (`outputs/audit_overrides.json`):
 
 - 4 lenient grades overturned: the conclusion was right but rested on the wrong figure.
 - 7 harsh grades restored: rounding differences, such as 302.6 against 303.
