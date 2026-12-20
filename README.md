@@ -6,7 +6,7 @@ A question-answering system for financial filings (10-Ks, 10-Qs, earnings releas
 
 | | |
 |---|---|
-| Correct (manually audited) | **107/150 (71.3%)** |
+| Correct (LLM-graded, Claude-audited) | **107/150 (71.3%)** |
 | Metrics / domain-relevant / novel questions | 46/50 · 30/50 · 31/50 |
 | Gold evidence page in the top 10 retrieved pages | 87.3% |
 | Quotes verified on the cited page | 377/377 |

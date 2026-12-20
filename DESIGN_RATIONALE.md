@@ -100,7 +100,7 @@ When a question names a statement or implies one, these pages are boosted, and t
 - **Schema:** the output always parses. Because the reasoning field comes first, the model plans before it commits to numbers.
 - **Temperature 0:** repeatable runs.
 
-**Evidence.** Measured for thinking. On the 6-question pilot (`outputs/pilot_*.jsonl`), accuracy went from 1/6 without thinking to 4/6 with it. The choice of model was not ablated: the Claude backend exists but has not been run on the full set.
+**Evidence.** Measured for thinking. On the 6-question pilot (`outputs/pilot_*.jsonl`), accuracy went from 1/6 without thinking to 4/6 with it. The choice of model was not ablated: the Claude backend exists but was not used in any experiment.
 
 ## 8. Python evaluates the formula
 
@@ -134,15 +134,15 @@ When a question names a statement or implies one, these pages are boosted, and t
 
 ## Evaluation choices
 
-- **Single store per filing.** This matches the FinanceBench paper's single-vector-store setting, in which GPT-4-Turbo got 50% correct. That allows a like-for-like comparison.
-- **LLM judge, then a manual audit.** Gemma grades each answer against the gold answer, and all 150 grades were then checked by hand. The two agree on 139 of 150 (93%):
+- **Single store per filing.** This matches the FinanceBench paper's single-vector-store setting, in which GPT-4-Turbo got 50% correct. That allows a like-for-like comparison of the setting, though not of the grading (see below).
+- **LLM judge, then a Claude audit.** Gemma grades each answer against the gold answer. Claude (Opus, in an interactive Claude Code session) then reviewed all 150 grades: it read a shortened view of each and read 7 doubtful ones in full. The two agree on 139 of 150 (93%):
 
-  | | Audit: correct | Audit: incorrect |
+  | | Claude: correct | Claude: incorrect |
   |---|---|---|
-  | **Judge: correct** | 100 | 4 |
-  | **Judge: incorrect** | 7 | 33 |
+  | **Gemma: correct** | 100 | 4 |
+  | **Gemma: incorrect** | 7 | 33 |
 
-  All 6 refusals were labelled the same by both. The 7 harsh grades were rounding differences. The 4 lenient grades are the more serious failure: each was the right conclusion resting on the wrong figure. The audit started from the judge's labels instead of grading blind, so the agreement rate may be slightly optimistic.
+  All 6 refusals were labelled the same by both. The 7 harsh grades were rounding differences. The 4 lenient grades are the more serious failure: each was the right conclusion resting on the wrong figure. The audit started from the judge's labels instead of grading blind, so the agreement rate may be slightly optimistic. Both graders are LLMs and no human checked either, so this is agreement between two models, not accuracy against a human. The paper graded by hand, so its numbers rest on a different grading standard.
 
   A tolerance-based numeric check for number questions would remove most of these disagreements.
 - **No held-out split.** All 150 questions were used for both development and evaluation. Rules aimed at specific errors, such as query rewrites, therefore carry a risk of overfitting, and the reported scores should be read with that in mind.

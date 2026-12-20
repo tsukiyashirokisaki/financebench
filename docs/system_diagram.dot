@@ -1,6 +1,6 @@
 // FinanceBench QA system. Render: dot -Tsvg docs/system_diagram.dot -o docs/system_diagram.svg
 digraph qa {
-  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.35, newrank=true, pad=0.2, bgcolor="white"];
+  graph [rankdir=TB, fontname="Helvetica", fontsize=11, nodesep=0.3, ranksep=0.35, newrank=true, pad=0.2, labeljust=l, bgcolor="white"];
   node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#5b6b7f", fillcolor="#f3f5f8", margin="0.12,0.06"];
   edge  [fontname="Helvetica", fontsize=9, color="#5b6b7f", arrowsize=0.7];
 
@@ -8,14 +8,14 @@ digraph qa {
   pdf [label="Filing PDF", shape=note, fillcolor="#ffffff"];
 
   subgraph cluster_parse {
-    label="1. Parsing  (parse.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    label="1. Parsing\l(parse.py)\l"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
     rows [label="PyMuPDF words\n→ visual rows\n(label + numbers on one line)"];
   }
 
   subgraph cluster_retr {
-    label="2. Retrieval  (retrieve.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    label="2. Retrieval\l(retrieve.py)\l"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
     win   [label="18-line windows\nper page"];
-    qx    [label="Query rewrite\n(capex → purchases of PP&E)"];
+    qx    [label="Query expansion\n(capex → purchases of PP&E)"];
     bm25  [label="BM25"];
     dense [label="MiniLM\nembeddings"];
     rrf   [label="Reciprocal-rank\nfusion"];
@@ -25,8 +25,8 @@ digraph qa {
   }
 
   subgraph cluster_gen {
-    label="3. Generation  (answer.py, llm.py)"; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
-    llm  [label="Gemma 4 e4b via Ollama\n(or Claude)\nthinking + JSON schema", fillcolor="#e6effa"];
+    label="3. Generation\l(answer.py, llm.py)\l"; labelloc=b; style="rounded"; color="#c3ccd8"; fontcolor="#2b3a4d";
+    llm  [label="Gemma 4 e4b via Ollama\nthinking + JSON schema", fillcolor="#e6effa"];
     calc [label="Python evaluates\nformula over cited inputs"];
   }
 
@@ -36,23 +36,25 @@ digraph qa {
   }
 
   out   [label="Answer + calculation\n+ page + verified quotes", shape=note, fillcolor="#ffffff"];
-  judge [label="LLM judge vs gold\n+ manual audit\n(judge.py, report.py)", style="rounded,dashed", fillcolor="#ffffff"];
+  judge [label="LLM judge vs gold\n+ Claude audit\n(judge.py, report.py)", style="rounded,dashed", fillcolor="#ffffff"];
 
   pdf -> rows -> win;
   q -> qx;
   win -> bm25; win -> dense;
-  qx -> bm25; qx -> dense;
+  qx -> bm25;
+  q -> dense [label="  original\l  question\l"];
   bm25 -> rrf; dense -> rrf;
   rrf -> ce -> pages;
   rows -> loc [style=dashed];
   loc -> pages [label="boost"];
-  pages -> llm [label="full page text"];
-  llm -> calc [label="inputs, formula,\nquotes"];
-  llm -> qx [xlabel="insufficient context:\nfollow-up query (once)", style=dashed, constraint=false, color="#9aa6b5", fontcolor="#5b6b7f"];
+  pages -> llm [label="   full page text"];
+  llm -> calc [label="   inputs, formula,\l   quotes\l"];
+  llm -> qx [headlabel="insufficient context:\nfollow-up query (once)", style=dashed, constraint=false, color="#9aa6b5", fontcolor="#5b6b7f", labeldistance=13, labelangle=-22];
   {rank=same; q; pdf;}
   {rank=same; qx; win;}
   {rank=same; bm25; dense;}
   {rank=same; ce; loc;}
-  calc -> ver -> out;
+  calc -> ver [tailport=se, headport=ne];
+  ver -> out;
   out -> judge [style=dashed];
 }

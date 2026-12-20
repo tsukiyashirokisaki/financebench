@@ -27,7 +27,7 @@ def main():
     args = ap.parse_args()
 
     recs = [json.loads(l) for l in open(args.inp) if l.strip()]
-    # Manual audit of the LLM judge's labels (outputs/audit_overrides.json), if present.
+    # Claude's audit of the LLM judge's labels (outputs/audit_overrides.json), if present.
     ov_path = Path(args.inp).parent / "audit_overrides.json"
     overrides = json.loads(ov_path.read_text()) if ov_path.exists() else {}
     for r in recs:
@@ -55,7 +55,7 @@ def main():
     audited = Counter(r["audited"] for r in recs if r.get("audited"))
     if overrides:
         lines.append(
-            f"- After manual audit of the judge ({len(overrides)} labels changed): "
+            f"- After Claude audit of the judge ({len(overrides)} labels changed): "
             f"{audited['CORRECT']}/{n} correct ({audited['CORRECT']/n:.1%})"
         )
     lines.append(f"- Answers citing a gold evidence page: {cited_gold}/{n} ({cited_gold/max(1,n):.1%})")

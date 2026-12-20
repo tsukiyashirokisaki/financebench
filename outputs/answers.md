@@ -2,7 +2,7 @@
 
 - Questions: 150 (errors: 0)
 - Graded vs gold: 104/150 correct (69.3%), 40 incorrect, 6 refused
-- After manual audit of the judge (11 labels changed): 107/150 correct (71.3%)
+- After Claude audit of the judge (11 labels changed): 107/150 correct (71.3%)
 - Answers citing a gold evidence page: 106/150 (70.7%)
 - Evidence quotes verified verbatim on the cited page: 377/377
 - Tokens: 1,514,558 in / 163,332 out
